@@ -1,0 +1,123 @@
+<div class="container mx-auto px-4 py-8 max-w-3xl">
+  <!-- Progress Indicator -->
+  <div class="mb-6">
+    <div class="flex justify-between items-center mb-2">
+      <span class="text-sm font-medium text-gray-700">
+        Question {{ quizService.currentQuestionIndex + 1 }} of {{ quizService.getTotalQuestions() }}
+      </span>
+    </div>
+    <div class="w-full bg-gray-200 rounded-full h-2.5">
+      <div 
+        class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300"
+        [style.width.%]="((quizService.currentQuestionIndex + 1) / quizService.getTotalQuestions()) * 100"
+      ></div>
+    </div>
+  </div>
+
+  <!-- Timer Display -->
+  <div class="mb-6 flex justify-center">
+    <div 
+      class="px-6 py-3 rounded-lg font-mono text-2xl font-bold transition-all duration-300"
+      [class.bg-green-100]="timeRemaining > 10"
+      [class.text-green-800]="timeRemaining > 10"
+      [class.bg-yellow-100]="timeRemaining <= 10 && timeRemaining > 0"
+      [class.text-yellow-800]="timeRemaining <= 10 && timeRemaining > 0"
+      [class.bg-red-100]="timeRemaining === 0"
+      [class.text-red-800]="timeRemaining === 0"
+    >
+      {{ formatTime(timeRemaining) }}
+    </div>
+  </div>
+
+  <!-- Question Card -->
+  @if (currentQuestion) {
+    <div class="bg-white rounded-lg shadow-lg p-6 md:p-8 mb-6">
+      <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-8">
+        {{ currentQuestion.question }}
+      </h2>
+
+      <!-- Answer Options -->
+      <div class="space-y-4 mb-6">
+        @for (option of currentQuestion.options; track $index) {
+          <button
+            [disabled]="answerSubmitted"
+            (click)="selectAnswer($index)"
+            [class]="getAnswerClass($index) + ' w-full text-left p-4 rounded-lg border-2 transition-all duration-200 font-medium disabled:cursor-not-allowed ' + 
+              (getAnswerClass($index) === 'selected' ? 'bg-indigo-100 border-indigo-500' : 
+               getAnswerClass($index) === 'correct' ? 'bg-green-100 border-green-500 text-green-800' :
+               getAnswerClass($index) === 'incorrect' ? 'bg-red-100 border-red-500 text-red-800' :
+               'bg-white border-gray-300 hover:border-indigo-400')"
+          >
+            <div class="flex items-center justify-between">
+              <span>{{ option }}</span>
+              @if (showFeedback && $index === currentQuestion.correctAnswer) {
+                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+              }
+              @if (showFeedback && $index === selectedAnswer && !isCorrect) {
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              }
+            </div>
+          </button>
+        }
+      </div>
+
+      <!-- Feedback Message -->
+      @if (showFeedback) {
+        <div 
+          class="mb-4 p-4 rounded-lg"
+          [class.bg-green-50]="isCorrect"
+          [class.bg-red-50]="!isCorrect"
+        >
+          <p 
+            class="font-semibold"
+            [class.text-green-800]="isCorrect"
+            [class.text-red-800]="!isCorrect"
+          >
+            @if (isCorrect) {
+              ✓ Correct! Well done!
+            } @else {
+              ✗ Incorrect. The correct answer is: {{ currentQuestion.options[currentQuestion.correctAnswer] }}
+            }
+          </p>
+        </div>
+      }
+
+      <!-- Timeout Message -->
+      @if (timeRemaining === 0 && !answerSubmitted) {
+        <div class="mb-4 p-4 bg-yellow-50 rounded-lg">
+          <p class="font-semibold text-yellow-800">
+            ⏱ Time's up! Moving to next question...
+          </p>
+        </div>
+      }
+
+      <!-- Submit Button -->
+      @if (!answerSubmitted && selectedAnswer !== null) {
+        <button
+          (click)="submitAnswer()"
+          class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200"
+        >
+          Submit Answer
+        </button>
+      }
+
+      <!-- Next/Finish Button -->
+      @if (answerSubmitted || (timeRemaining === 0 && !answerSubmitted)) {
+        <button
+          (click)="goToNext()"
+          class="w-full mt-4 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200"
+        >
+          @if (isLastQuestion()) {
+            Finish Quiz
+          } @else {
+            Next Question
+          }
+        </button>
+      }
+    </div>
+  }
+</div>

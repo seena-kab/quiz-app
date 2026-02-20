@@ -1,0 +1,14 @@
+/*make the heading pink*/
+h1 {
+    color: pink;
+}
+
+/*make the paragraph blue*/
+p {
+    color: blue;
+}
+
+/*make the button green*/
+button {
+    color: green;
+}

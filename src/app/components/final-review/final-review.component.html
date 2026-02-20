@@ -1,0 +1,98 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 px-4 py-8">
+  <div class="max-w-4xl mx-auto">
+    <!-- Score Card -->
+    <div class="bg-white rounded-2xl shadow-xl p-8 md:p-12 text-center mb-8">
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+        Quiz Complete!
+      </h1>
+
+      <div class="inline-block px-8 py-6 rounded-2xl mb-6 bg-indigo-100">
+        <div class="text-6xl md:text-7xl font-bold text-indigo-800 mb-2">
+          {{ finalScore }}/{{ totalQuestions }}
+        </div>
+        <div class="text-2xl font-semibold text-indigo-700">
+          {{ percentage }}%
+        </div>
+      </div>
+
+      <p class="text-lg text-gray-600 mb-8">
+        @if (percentage >= 80) {
+          Great job!
+        } @else if (percentage >= 60) {
+          Good effort!
+        } @else {
+          Keep practicing!
+        }
+      </p>
+
+      <button
+        (click)="restartQuiz()"
+        class="px-8 py-4 bg-indigo-600 text-white text-lg font-semibold rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200 shadow-lg"
+      >
+        Restart Quiz
+      </button>
+    </div>
+
+    <!-- Results Summary -->
+    <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8">
+      <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6">
+        Question Review
+      </h2>
+
+      <div class="space-y-6">
+        @for (result of results; track result.question.id) {
+          <div
+            class="border-2 rounded-lg p-6"
+            [class.border-green-300]="result.isCorrect"
+            [class.bg-green-50]="result.isCorrect"
+            [class.border-red-300]="!result.isCorrect"
+            [class.bg-red-50]="!result.isCorrect"
+          >
+            <div class="flex items-start justify-between mb-4">
+              <h3 class="text-lg font-semibold text-gray-800 flex-1">
+                {{ result.question.question }}
+              </h3>
+              <span
+                class="ml-4 px-3 py-1 rounded-full text-sm font-semibold"
+                [class.bg-green-200]="result.isCorrect"
+                [class.text-green-800]="result.isCorrect"
+                [class.bg-red-200]="!result.isCorrect"
+                [class.text-red-800]="!result.isCorrect"
+              >
+                {{ result.isCorrect ? 'Correct' : 'Incorrect' }}
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <div>
+                <p class="text-sm font-medium text-gray-600 mb-1">Your answer:</p>
+                <p
+                  class="p-3 rounded-lg font-medium"
+                  [class.bg-green-100]="result.isCorrect"
+                  [class.text-green-800]="result.isCorrect"
+                  [class.bg-red-100]="!result.isCorrect"
+                  [class.text-red-800]="!result.isCorrect"
+                >
+                  @if (result.userAnswer !== null) {
+                    {{ result.question.options[result.userAnswer] }}
+                  } @else {
+                    <span class="italic text-gray-500">No answer (timeout)</span>
+                  }
+                </p>
+              </div>
+
+              @if (!result.isCorrect) {
+                <div>
+                  <p class="text-sm font-medium text-gray-600 mb-1">Correct answer:</p>
+                  <p class="p-3 rounded-lg bg-green-100 text-green-800 font-medium">
+                    {{ result.question.options[result.question.correctAnswer] }}
+                  </p>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
